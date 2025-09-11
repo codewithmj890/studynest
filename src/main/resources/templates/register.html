@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>StudyNest — Register</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}" />
+</head>
+<body class="auth-body">
+  <div class="register-container">
+    <div class="register-card">
+      <div class="logo">
+        <h1>StudyNest</h1>
+        <p>Create your account and start learning</p>
+      </div>
+
+      <form th:action="@{/register}" method="post">
+
+        <div class="form-group">
+          <label for="enrollmentNumber">Enrollment Number</label>
+          <input id="enrollmentNumber" name="enrollmentNumber" type="text" 
+                 placeholder="Enter your enrollment number" required th:value="${user?.enrollmentNumber}" />
+        </div>
+
+        <div class="form-group">
+          <label for="name">Full Name</label>
+          <input id="name" name="name" type="text" 
+                 placeholder="Enter your full name" required th:value="${user?.name}" />
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input id="email" name="email" type="email" 
+                 placeholder="Enter your email address" required th:value="${user?.email}" />
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <div style="position: relative;">
+            <input id="password" name="password" type="password" 
+                   placeholder="Create a strong password" required />
+            <button type="button" onclick="togglePassword('password')" style="position: absolute; right: 15px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 1.2rem;">👁️</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="role">Role</label>
+          <select id="role" name="role" required>
+            <option value="">Select your role</option>
+            <option value="STUDENT" th:selected="${user?.role == 'STUDENT'}">Student</option>
+            <option value="PROFESSOR" th:selected="${user?.role == 'PROFESSOR'}">Professor</option>
+          </select>
+        </div>
+
+        <button class="register-btn" type="submit">Create Account</button>
+
+        <div th:if="${error}" class="error-message" th:text="${error}"></div>
+      </form>
+
+      <div class="footer-text">
+        Already have an account? <a th:href="@{/login}">Sign in here</a>
+      </div>
+    </div>
+  </div>
+  <script>
+    function togglePassword(fieldId) {
+      const field = document.getElementById(fieldId);
+      const button = field.nextElementSibling;
+      if (field.type === 'password') {
+        field.type = 'text';
+        button.textContent = '🙈';
+      } else {
+        field.type = 'password';
+        button.textContent = '👁️';
+      }
+    }
+  </script>
+</body>
+</html>

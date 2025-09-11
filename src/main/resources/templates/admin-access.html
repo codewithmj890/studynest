@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Access - StudyNest</title>
+    <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+    <div class="container" style="padding: 2rem 0; text-align: center;">
+        <div class="card">
+            <h2>Get Admin Access</h2>
+            <p>Enter your enrollment number to become an admin:</p>
+            <form action="/make-admin" method="get">
+                <div class="form-group">
+                    <input type="text" name="enrollment" placeholder="Your Enrollment Number" required />
+                </div>
+                <button type="submit" class="btn btn-accent">Make Me Admin</button>
+            </form>
+            <br>
+            <a href="/login" class="btn btn-secondary">Back to Login</a>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - StudyNest</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-content">
+            <a href="/" class="logo">StudyNest</a>
+            <div class="nav-links">
+                <a th:href="@{/}">Home</a>
+                <a th:href="@{/lectures}">Lectures</a>
+                <a th:href="@{/tests}">Tests</a>
+                <a th:href="@{/profile}">Profile</a>
+                <a th:href="@{/admin}">Admin</a>
+                <a th:href="@{/logout}" class="btn btn-secondary">Logout</a>
+            </div>
+        </div>
+    </nav>
+    
+    <div class="container" style="padding: 2rem 0;">
+        <h1>Admin Panel</h1>
+        
+        <div class="card">
+            <h3>User Management</h3>
+            <table style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr style="background: var(--card-bg); border-bottom: 1px solid var(--border-color);">
+                        <th style="padding: 1rem; text-align: left;">Name</th>
+                        <th style="padding: 1rem; text-align: left;">Enrollment</th>
+                        <th style="padding: 1rem; text-align: left;">Email</th>
+                        <th style="padding: 1rem; text-align: left;">Role</th>
+                        <th style="padding: 1rem; text-align: left;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="user : ${users}" style="border-bottom: 1px solid var(--border-color);">
+                        <td style="padding: 1rem;" th:text="${user.name}"></td>
+                        <td style="padding: 1rem;" th:text="${user.enrollmentNumber}"></td>
+                        <td style="padding: 1rem;" th:text="${user.email}"></td>
+                        <td style="padding: 1rem;">
+                            <form th:action="@{/admin/role/{id}(id=${user.id})}" method="post" style="display: inline;">
+                                <select name="role" onchange="this.form.submit()" style="padding: 0.5rem;">
+                                    <option value="STUDENT" th:selected="${user.role == 'STUDENT'}">Student</option>
+                                    <option value="PROFESSOR" th:selected="${user.role == 'PROFESSOR'}">Professor</option>
+                                    <option value="ADMIN" th:selected="${user.role == 'ADMIN'}">Admin</option>
+                                </select>
+                            </form>
+                        </td>
+                        <td style="padding: 1rem;">
+                            <form th:action="@{/admin/delete/{id}(id=${user.id})}" method="post" style="display: inline;" 
+                                  onsubmit="return confirm('Delete this user?')">
+                                <button type="submit" class="btn btn-danger" style="background: #dc3545; padding: 0.5rem 1rem;">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>

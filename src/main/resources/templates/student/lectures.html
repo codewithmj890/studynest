@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Lectures - StudyNest</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="navbar-content">
+            <a href="/" class="logo">StudyNest</a>
+            <div class="nav-links">
+                <span class="welcome-user">Student Portal</span>
+                <a th:href="@{/}">Home</a>
+                <a th:href="@{/student/dashboard}">Dashboard</a>
+                <a th:href="@{/student/lectures}">Lectures</a>
+                <a th:href="@{/student/tests}">Tests</a>
+                <a th:href="@{/logout}" class="btn btn-secondary">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container" style="padding: 2rem 0;">
+        <div class="card hero-card" style="margin-bottom: 2rem; text-align: center; border-top: 4px solid var(--accent);">
+            <h1 style="color: var(--accent); margin-bottom: 0.5rem;">📚 My Lectures</h1>
+            <p style="color: var(--text-muted);">Access all available lectures and study materials</p>
+        </div>
+
+        <div class="grid grid-2">
+            <div th:each="lecture : ${lectures}" class="card lecture-card" style="border-left: 4px solid var(--accent); transition: all 0.3s ease;">
+                <div style="display: flex; align-items: center; margin-bottom: 1rem;">
+                    <span style="font-size: 2rem; margin-right: 1rem;" th:if="${#strings.endsWith(lecture.fileName, '.mp4')}">🎬</span>
+                    <span style="font-size: 2rem; margin-right: 1rem;" th:if="${!#strings.endsWith(lecture.fileName, '.mp4')}">📄</span>
+                    <h3 style="margin: 0; color: var(--text);" th:text="${lecture.title}">Lecture Title</h3>
+                </div>
+                <p style="color: var(--text-muted); margin-bottom: 1rem;" th:text="${lecture.description}">Lecture description</p>
+                <div style="background: var(--background); padding: 0.75rem; border-radius: var(--radius); margin-bottom: 1rem;">
+                    <small style="color: var(--text-muted);">📁 <span th:text="${lecture.fileName}">filename.pdf</span></small><br>
+                    <small style="color: var(--text-muted);">👨‍🏫 <span th:text="${lecture.professorName}">Professor</span></small>
+                </div>
+                <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                    <a th:if="${#strings.endsWith(lecture.fileName, '.mp4')}" 
+                       th:href="@{'/student/lecture/' + ${lecture.id} + '/watch'}" class="btn btn-accent">
+                        🎬 Watch Video
+                    </a>
+                    <a th:if="${!#strings.endsWith(lecture.fileName, '.mp4')}" 
+                       th:href="@{'/uploads/lectures/' + ${lecture.fileName}}" class="btn btn-accent" target="_blank">
+                        📖 View PDF
+                    </a>
+                    <a th:href="@{'/uploads/lectures/' + ${lecture.fileName}}" class="btn btn-secondary" download>
+                        💾 Download
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div th:if="${lectures.size() == 0}" class="card" style="text-align: center;">
+            <h3>📭 No Lectures Available</h3>
+            <p style="color: var(--text-muted);">No lectures have been uploaded yet. Check back later!</p>
+            <a th:href="@{/student/dashboard}" class="btn btn-secondary">Back to Dashboard</a>
+        </div>
+    </div>
+
+    <style>
+        .hero-card {
+            animation: slideInDown 0.6s ease-out;
+        }
+        
+        .lecture-card {
+            /* animation removed */
+        }
+        
+        .lecture-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            border-left-color: var(--success);
+        }
+        
+        .hero-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+        
+        @keyframes slideInDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes slideInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Animation removed
+        });
+    </script>
+</body>
+</html>

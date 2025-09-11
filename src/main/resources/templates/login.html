@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>StudyNest — Login</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}" />
+</head>
+<body class="auth-body">
+  <div class="login-container">
+    <div class="login-card">
+      <div class="logo">
+        <h1>StudyNest</h1>
+        <p>Welcome back to your learning journey</p>
+      </div>
+
+      <form th:action="@{/login}" method="post">
+
+        <div class="form-group">
+          <label for="username">Enrollment Number</label>
+          <input id="username" name="username" type="text" placeholder="Enter your enrollment number" required />
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <div style="position: relative;">
+            <input id="password" name="password" type="password" placeholder="Enter your password" required />
+            <button type="button" onclick="togglePassword('password')" style="position: absolute; right: 15px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 1.2rem;">👁️</button>
+          </div>
+        </div>
+
+        <button class="login-btn" type="submit">Sign In</button>
+
+        <div th:if="${param.error}" class="error-message">
+          Invalid credentials. Please check your enrollment number and password.
+        </div>
+        
+        <div th:if="${param.registered}" class="alert alert-success" style="margin-top: 1rem;">
+          Registration successful! Please sign in with your credentials.
+        </div>
+      </form>
+
+      <div class="footer-text">
+        Don't have an account? <a th:href="@{/register}">Register here</a>
+      </div>
+    </div>
+  </div>
+  <script>
+    function togglePassword(fieldId) {
+      const field = document.getElementById(fieldId);
+      const button = field.nextElementSibling;
+      if (field.type === 'password') {
+        field.type = 'text';
+        button.textContent = '🙈';
+      } else {
+        field.type = 'password';
+        button.textContent = '👁️';
+      }
+    }
+  </script>
+</body>
+</html>

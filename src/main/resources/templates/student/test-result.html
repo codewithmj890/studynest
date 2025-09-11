@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Result - StudyNest</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="navbar-content">
+            <a href="/" class="logo">StudyNest</a>
+            <div class="nav-links">
+                <span class="welcome-user">Test Result</span>
+                <a th:href="@{/}">Home</a>
+                <a th:href="@{/student/dashboard}">Dashboard</a>
+                <a th:href="@{/student/lectures}">Lectures</a>
+                <a th:href="@{/student/tests}">Tests</a>
+                <a th:href="@{/student/results}">Results</a>
+                <a th:href="@{/logout}" class="btn btn-secondary">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container" style="padding: 2rem 0;">
+        <!-- Result Header -->
+        <div class="card" style="margin-bottom: 2rem; text-align: center;">
+            <h1>🎉 Test Completed!</h1>
+            <h2 th:text="${result.testTitle}">Test Title</h2>
+            <p style="color: var(--text-muted);">Here are your results</p>
+        </div>
+
+        <!-- Score Card -->
+        <div class="card" style="margin-bottom: 2rem; text-align: center; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+            <h2 style="margin: 0 0 1rem 0;">Your Score</h2>
+            <div style="font-size: 3rem; font-weight: bold; margin: 1rem 0;">
+                <span th:text="${result.score}">8</span>/<span th:text="${result.totalQuestions}">10</span>
+            </div>
+            <div style="font-size: 1.5rem; margin-bottom: 1rem;">
+                <span th:text="${#numbers.formatDecimal((result.score * 100.0 / result.totalQuestions), 1, 1)}">80.0</span>%
+            </div>
+            
+            <!-- Performance Badge -->
+            <div style="margin-top: 1.5rem;">
+                <div th:if="${result.score >= result.totalQuestions * 0.9}" 
+                     style="background: rgba(255,255,255,0.2); padding: 1rem; border-radius: var(--radius); display: inline-block;">
+                    <span style="font-size: 2rem;">🏆</span>
+                    <h3 style="margin: 0.5rem 0 0 0;">Outstanding!</h3>
+                    <p style="margin: 0;">Excellent performance!</p>
+                </div>
+                <div th:if="${result.score >= result.totalQuestions * 0.8 and result.score < result.totalQuestions * 0.9}" 
+                     style="background: rgba(255,255,255,0.2); padding: 1rem; border-radius: var(--radius); display: inline-block;">
+                    <span style="font-size: 2rem;">🎉</span>
+                    <h3 style="margin: 0.5rem 0 0 0;">Great Job!</h3>
+                    <p style="margin: 0;">Very good performance!</p>
+                </div>
+                <div th:if="${result.score >= result.totalQuestions * 0.6 and result.score < result.totalQuestions * 0.8}" 
+                     style="background: rgba(255,255,255,0.2); padding: 1rem; border-radius: var(--radius); display: inline-block;">
+                    <span style="font-size: 2rem;">👍</span>
+                    <h3 style="margin: 0.5rem 0 0 0;">Good Work!</h3>
+                    <p style="margin: 0;">Keep it up!</p>
+                </div>
+                <div th:if="${result.score < result.totalQuestions * 0.6}" 
+                     style="background: rgba(255,255,255,0.2); padding: 1rem; border-radius: var(--radius); display: inline-block;">
+                    <span style="font-size: 2rem;">📚</span>
+                    <h3 style="margin: 0.5rem 0 0 0;">Keep Studying!</h3>
+                    <p style="margin: 0;">Practice makes perfect!</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Test Details -->
+        <div class="card" style="margin-bottom: 2rem;">
+            <h3>Test Details</h3>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem;">
+                <div>
+                    <p><strong>Test:</strong> <span th:text="${result.testTitle}">Test Title</span></p>
+                    <p><strong>Questions:</strong> <span th:text="${result.totalQuestions}">10</span></p>
+                </div>
+                <div>
+                    <p><strong>Correct Answers:</strong> <span th:text="${result.score}">8</span></p>
+                    <p><strong>Completed:</strong> <span th:text="${#temporals.format(result.completedAt, 'dd/MM/yyyy HH:mm')}">01/01/2024 10:30</span></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="card" style="text-align: center;">
+            <h3>What's Next?</h3>
+            <div style="margin-top: 1.5rem;">
+                <a th:href="@{/student/tests}" class="btn btn-accent">Take Another Test</a>
+                <a th:href="@{/student/results}" class="btn btn-secondary">View All Results</a>
+                <a th:href="@{/student/dashboard}" class="btn btn-secondary">Back to Dashboard</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Confetti animation for good scores
+        document.addEventListener('DOMContentLoaded', function() {
+            const score = parseInt(document.querySelector('[th\\:text="${result.score}"]').textContent);
+            const total = parseInt(document.querySelector('[th\\:text="${result.totalQuestions}"]').textContent);
+            const percentage = (score / total) * 100;
+            
+            if (percentage >= 80) {
+                // Add confetti effect for good scores
+                createConfetti();
+            }
+        });
+        
+        function createConfetti() {
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.style.cssText = `
+                        position: fixed;
+                        top: -10px;
+                        left: ${Math.random() * 100}%;
+                        width: 10px;
+                        height: 10px;
+                        background: ${['#ff6b6b', '#4ecdc4', '#45b7d1', '#96ceb4', '#feca57'][Math.floor(Math.random() * 5)]};
+                        z-index: 1000;
+                        animation: fall 3s linear forwards;
+                        pointer-events: none;
+                    `;
+                    document.body.appendChild(confetti);
+                    
+                    setTimeout(() => confetti.remove(), 3000);
+                }, i * 50);
+            }
+        }
+        
+        // Add CSS animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes fall {
+                to {
+                    transform: translateY(100vh) rotate(360deg);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

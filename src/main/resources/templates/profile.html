@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - StudyNest</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="navbar-content">
+            <a href="/" class="logo">StudyNest</a>
+            <div class="nav-links">
+                <span sec:authorize="isAuthenticated()" class="welcome-user">Welcome, <span sec:authentication="principal.firstName"></span></span>
+                <a th:href="@{/}">Home</a>
+                <a th:href="@{/lectures}">Lectures</a>
+                <a th:href="@{/tests}">Tests</a>
+                <a th:href="@{/profile}">Profile</a>
+                <a th:href="@{/admin}" sec:authorize="hasRole('ADMIN')">Admin</a>
+                <a sec:authorize="isAuthenticated()" th:href="@{/logout}" class="btn btn-secondary">Logout</a>
+            </div>
+        </div>
+    </nav>
+    
+    <div class="container" style="padding: 2rem 0;">
+        <h1>Profile Settings</h1>
+        
+        <!-- Success/Error Messages -->
+        <div th:if="${param.success}" class="alert alert-success" style="background: #d4edda; color: #155724; padding: 1rem; border-radius: 0.5rem; margin-bottom: 1rem;">
+            <span th:if="${param.success[0] == 'name'}">✅ Name updated successfully!</span>
+            <span th:if="${param.success[0] == 'password'}">✅ Password updated successfully!</span>
+        </div>
+        <div th:if="${param.error}" class="alert alert-danger" style="background: #f8d7da; color: #721c24; padding: 1rem; border-radius: 0.5rem; margin-bottom: 1rem;">
+            <span th:if="${param.error[0] == 'password'}">❌ Current password is incorrect.</span>
+        </div>
+        
+        <div class="grid grid-2">
+            <!-- Update Name -->
+            <div class="card">
+                <h3>Update Name</h3>
+                <form th:action="@{/profile/update-name}" method="post">
+                    <div class="form-group">
+                        <label for="name">Full Name</label>
+                        <input type="text" id="name" name="name" th:value="${user.name}" required />
+                    </div>
+                    <button type="submit" class="btn btn-accent">Update Name</button>
+                </form>
+            </div>
+            
+            <!-- Update Password -->
+            <div class="card">
+                <h3>Change Password</h3>
+                <form th:action="@{/profile/update-password}" method="post">
+                    <div class="form-group">
+                        <label for="currentPassword">Current Password</label>
+                        <div style="position: relative;">
+                            <input type="password" id="currentPassword" name="currentPassword" required />
+                            <button type="button" onclick="togglePassword('currentPassword')" style="position: absolute; right: 15px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 1.2rem;">👁️</button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="newPassword">New Password</label>
+                        <div style="position: relative;">
+                            <input type="password" id="newPassword" name="newPassword" required />
+                            <button type="button" onclick="togglePassword('newPassword')" style="position: absolute; right: 15px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 1.2rem;">👁️</button>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-accent">Update Password</button>
+                </form>
+            </div>
+        </div>
+        
+        <!-- User Info -->
+        <div class="card" style="margin-top: 2rem;">
+            <h3>Account Information</h3>
+            <p><strong>Enrollment Number:</strong> <span th:text="${user.enrollmentNumber}"></span></p>
+            <p><strong>Email:</strong> <span th:text="${user.email}"></span></p>
+            <p><strong>Role:</strong> <span th:text="${user.role}"></span></p>
+        </div>
+    </div>
+    <script>
+        function togglePassword(fieldId) {
+            const field = document.getElementById(fieldId);
+            const button = field.nextElementSibling;
+            if (field.type === 'password') {
+                field.type = 'text';
+                button.textContent = '🙈';
+            } else {
+                field.type = 'password';
+                button.textContent = '👁️';
+            }
+        }
+    </script>
+</body>
+</html>

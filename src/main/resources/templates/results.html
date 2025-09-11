@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>StudyNest — My Results</title>
+  <style>
+    :root{--bg:#f8fafc;--card:#fff;--accent:#0967d2;--muted:#6b7280}
+    body{font-family:Inter,Arial,sans-serif;background:var(--bg);margin:0}
+    .top{background:white;padding:12px 18px;box-shadow:0 1px 0 rgba(2,6,23,.06)}
+    .wrap{max-width:1000px;margin:22px auto;padding:0 18px}
+    .card{background:var(--card);border-radius:10px;padding:18px;box-shadow:0 8px 30px rgba(2,6,23,.06)}
+    table{width:100%;border-collapse:collapse;margin-top:12px}
+    th,td{padding:12px;border-bottom:1px solid #f1f5f9;text-align:left}
+    th{background:#f8fafc;font-weight:600}
+    .score{font-weight:700;color:var(--accent)}
+    .small{color:var(--muted);font-size:.9rem}
+    .btn{background:var(--accent);color:#fff;padding:6px 12px;border-radius:6px;text-decoration:none;font-size:.85rem}
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div style="max-width:1000px;margin:0 auto;padding:0 18px;display:flex;justify-content:space-between;align-items:center">
+      <div style="font-weight:700;color:var(--accent)">StudyNest</div>
+      <div>
+        <a th:href="@{/dashboard}" class="small">Dashboard</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="card">
+      <h2 style="margin-top:0">My Test Results</h2>
+      
+      <div th:if="${results.empty}" class="small">
+        You haven't taken any tests yet. <a th:href="@{/tests}">Browse available tests</a>
+      </div>
+
+      <table th:if="${!results.empty}">
+        <thead>
+          <tr>
+            <th>Test</th>
+            <th>Subject</th>
+            <th>Score</th>
+            <th>Percentage</th>
+            <th>Rank</th>
+            <th>Date</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr th:each="result : ${results}">
+            <td th:text="${result.testTitle}">Test Name</td>
+            <td th:text="${result.subject}">Subject</td>
+            <td class="score" th:text="${result.marks} + '/' + ${result.totalMarks}">85/100</td>
+            <td th:text="${result.percentage} + '%'">85%</td>
+            <td th:text="${result.rank}">3</td>
+            <td th:text="${#dates.format(result.submittedAt,'dd MMM yyyy')}">Date</td>
+            <td>
+              <a th:href="@{|/results/${result.id}/details|}" class="btn">View Details</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div th:if="${!results.empty}" style="margin-top:20px">
+        <h3>Performance Summary</h3>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:12px">
+          <div style="background:#f8fafc;padding:12px;border-radius:8px">
+            <div class="small">Tests Taken</div>
+            <div style="font-size:1.4rem;font-weight:700" th:text="${summary.totalTests}">5</div>
+          </div>
+          <div style="background:#f8fafc;padding:12px;border-radius:8px">
+            <div class="small">Average Score</div>
+            <div style="font-size:1.4rem;font-weight:700" th:text="${summary.averageScore} + '%'">78%</div>
+          </div>
+          <div style="background:#f8fafc;padding:12px;border-radius:8px">
+            <div class="small">Best Score</div>
+            <div style="font-size:1.4rem;font-weight:700" th:text="${summary.bestScore} + '%'">95%</div>
+          </div>
+          <div style="background:#f8fafc;padding:12px;border-radius:8px">
+            <div class="small">Average Rank</div>
+            <div style="font-size:1.4rem;font-weight:700" th:text="${summary.averageRank}">2.4</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

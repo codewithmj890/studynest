@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lectures - StudyNest</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="navbar-content">
+            <a href="/" class="logo">StudyNest</a>
+            <div class="nav-links">
+                <span sec:authorize="isAuthenticated()" class="welcome-user">Welcome, <span sec:authentication="principal.firstName"></span></span>
+                <a th:href="@{/}">Home</a>
+                <a sec:authorize="hasRole('STUDENT')" th:href="@{/student/dashboard}">Dashboard</a>
+                <a th:href="@{/lectures}">Lectures</a>
+                <a sec:authorize="hasRole('STUDENT')" th:href="@{/student/tests}">Tests</a>
+                <a sec:authorize="hasRole('PROFESSOR')" th:href="@{/tests}">Tests</a>
+                <a th:href="@{/profile}">Profile</a>
+                <a th:href="@{/admin}" sec:authorize="hasRole('ADMIN')">Admin</a>
+                <a sec:authorize="isAuthenticated()" th:href="@{/logout}" class="btn btn-secondary">Logout</a>
+                <a sec:authorize="!isAuthenticated()" th:href="@{/login}" class="btn btn-secondary">Login</a>
+                <a sec:authorize="!isAuthenticated()" th:href="@{/register}" class="btn btn-accent">Register</a>
+            </div>
+        </div>
+    </nav>
+    <div class="container" style="padding: 2rem 0;">
+        <div class="card hero-card" style="margin-bottom: 2rem; text-align: center; border-top: 4px solid var(--accent);">
+            <h1 style="color: var(--accent); margin-bottom: 0.5rem;">📚 Lectures</h1>
+            <p style="color: var(--text-muted);">Access all available lectures and study materials</p>
+        </div>
+        
+        <!-- Success/Error Messages -->
+        <div th:if="${param.success}" class="alert alert-success" style="background: #d4edda; color: #155724; padding: 1rem; border-radius: 0.5rem; margin-bottom: 1rem;">
+            <span th:if="${param.success[0] == 'uploaded'}">✅ Lecture uploaded successfully!</span>
+        </div>
+        <div th:if="${param.error}" class="alert alert-danger" style="background: #f8d7da; color: #721c24; padding: 1rem; border-radius: 0.5rem; margin-bottom: 1rem;">
+            <span th:if="${param.error[0] == 'empty'}">❌ Please select a file to upload.</span>
+            <span th:if="${param.error[0] == 'directory'}">❌ Failed to create upload directory.</span>
+            <span th:if="${param.error[0] == 'auth'}">❌ Authentication error. Please login again.</span>
+            <span th:if="${param.error[0] == 'upload'}">❌ Failed to upload file. Please try again.</span>
+        </div>
+        
+        <!-- Upload Form for Professors -->
+        <div th:if="${isProfessor}" class="card" style="margin-bottom: 2rem;">
+            <h3>Upload New Lecture</h3>
+            <form th:action="@{/lectures/upload}" method="post" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label for="title">Title</label>
+                    <input type="text" id="title" name="title" required />
+                </div>
+                <div class="form-group">
+                    <label for="description">Description</label>
+                    <textarea id="description" name="description" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Lecture File (MP4 or PDF)</label>
+                    <div class="file-input-wrapper">
+                        <input type="file" id="file" name="file" accept=".mp4,.pdf" required onchange="showFileName(this)" />
+                        <label for="file" class="file-input-label">
+                            Choose File
+                        </label>
+                    </div>
+                </div>
+                
+                <!-- File Preview Section -->
+                <div id="file-preview" class="card" style="display: none; margin: 1rem 0; background: var(--card); border: 1px solid var(--border-light); box-shadow: var(--shadow);">
+                    <h4 style="margin: 0 0 0.5rem 0; color: var(--text); background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">📁 Selected File</h4>
+                    <div id="file-info" style="color: var(--text-secondary);"></div>
+                </div>
+                
+                <button type="submit" class="btn btn-accent">Upload Lecture</button>
+            </form>
+        </div>
+        
+        <!-- Lectures List -->
+        <div class="grid grid-2">
+            <div th:each="lecture : ${lectures}" class="card lecture-card" style="border-left: 4px solid var(--accent); transition: all 0.3s ease;">
+                <div style="display: flex; align-items: center; margin-bottom: 1rem;">
+                    <span style="font-size: 2rem; margin-right: 1rem;" th:if="${#strings.endsWith(lecture.fileName, '.mp4')}">🎬</span>
+                    <span style="font-size: 2rem; margin-right: 1rem;" th:if="${!#strings.endsWith(lecture.fileName, '.mp4')}">📄</span>
+                    <h3 style="margin: 0; color: var(--text);" th:text="${lecture.title}">Lecture Title</h3>
+                </div>
+                <p style="color: var(--text-muted); margin-bottom: 1rem;" th:text="${lecture.description}">Lecture description</p>
+                <div style="background: var(--background); padding: 0.75rem; border-radius: var(--radius); margin-bottom: 1rem;">
+                    <small style="color: var(--text-muted);">📁 <span th:text="${lecture.fileName}">filename.pdf</span></small><br>
+                    <small style="color: var(--text-muted);">👨🏫 <span th:text="${lecture.professorName}">Professor</span></small>
+                </div>
+                <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                    <!-- Student video player for MP4 files -->
+                    <a th:if="${#strings.endsWith(lecture.fileName, '.mp4')} and ${#authorization.expression('hasRole(''STUDENT'')')}" 
+                       th:href="@{'/student/lecture/' + ${lecture.id} + '/watch'}" class="btn btn-accent">
+                        🎬 Watch Video
+                    </a>
+                    <!-- Direct view for non-MP4 files or professors -->
+                    <a th:if="${!#strings.endsWith(lecture.fileName, '.mp4')} or ${#authorization.expression('hasRole(''PROFESSOR'')')}" 
+                       th:href="@{'/uploads/lectures/' + ${lecture.fileName}}" class="btn btn-accent" target="_blank">View</a>
+                    <a th:href="@{'/uploads/lectures/' + ${lecture.fileName}}" class="btn btn-secondary" download>
+                        💾 Download
+                    </a>
+                    <a sec:authorize="hasRole('PROFESSOR')" th:if="${#authentication.principal.user.name == lecture.professorName}" th:href="@{/lectures/delete/{id}(id=${lecture.id})}" class="btn btn-danger" onclick="return confirm('Are you sure you want to delete this lecture?')">
+                        🗑️ Delete
+                    </a>
+                    <a sec:authorize="hasRole('ADMIN')" th:href="@{/lectures/delete/{id}(id=${lecture.id})}" class="btn btn-danger" onclick="return confirm('Are you sure you want to delete this lecture?')">
+                        🗑️ Delete
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <p th:if="${lectures.size() == 0}">No lectures available yet.</p>
+    </div>
+    
+    <script>
+        function showFileName(input) {
+            const filePreview = document.getElementById('file-preview');
+            const fileInfo = document.getElementById('file-info');
+            
+            if (input.files && input.files[0]) {
+                const file = input.files[0];
+                const fileSize = (file.size / 1024 / 1024).toFixed(2);
+                const fileType = file.type || 'Unknown';
+                
+                fileInfo.innerHTML = `
+                    <p><strong>Name:</strong> ${file.name}</p>
+                    <p><strong>Size:</strong> ${fileSize} MB</p>
+                    <p><strong>Type:</strong> ${fileType}</p>
+                `;
+                filePreview.style.display = 'block';
+                filePreview.style.animation = 'slideIn 0.3s ease-out';
+            } else {
+                filePreview.style.display = 'none';
+            }
+        }
+        
+        // Add interactive effects
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add click ripple effect to buttons
+            document.querySelectorAll('.btn').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    const ripple = document.createElement('span');
+                    const rect = this.getBoundingClientRect();
+                    const size = Math.max(rect.width, rect.height);
+                    const x = e.clientX - rect.left - size / 2;
+                    const y = e.clientY - rect.top - size / 2;
+                    
+                    ripple.style.cssText = `
+                        position: absolute;
+                        width: ${size}px;
+                        height: ${size}px;
+                        left: ${x}px;
+                        top: ${y}px;
+                        background: rgba(255,255,255,0.3);
+                        border-radius: 50%;
+                        transform: scale(0);
+                        animation: ripple 0.6s linear;
+                        pointer-events: none;
+                    `;
+                    
+                    this.appendChild(ripple);
+                    setTimeout(() => ripple.remove(), 600);
+                });
+            });
+            
+            // Add hover effects to cards
+            document.querySelectorAll('.card').forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-1px)';
+                });
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                });
+            });
+        });
+    </script>
+    
+    <style>
+        .hero-card {
+            animation: slideInDown 0.6s ease-out;
+        }
+        
+        .lecture-card {
+            /* animation removed */
+        }
+        
+        .lecture-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            border-left-color: var(--success);
+        }
+        
+        .hero-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+        
+        @keyframes slideInDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes slideInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes ripple {
+            to { transform: scale(4); opacity: 0; }
+        }
+    </style>
+</body>
+</html>

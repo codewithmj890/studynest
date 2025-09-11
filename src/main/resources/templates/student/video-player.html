@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="'Watch: ' + ${lecture.title} + ' - StudyNest'">Video Player - StudyNest</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="navbar-content">
+            <a href="/" class="logo">StudyNest</a>
+            <div class="nav-links">
+                <span class="welcome-user">Video Player</span>
+                <a th:href="@{/}">Home</a>
+                <a th:href="@{/student/dashboard}">Dashboard</a>
+                <a th:href="@{/lectures}">Lectures</a>
+                <a th:href="@{/student/tests}">Tests</a>
+                <a th:href="@{/logout}" class="btn btn-secondary">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container" style="padding: 2rem 0;">
+        <!-- Video Player Card -->
+        <div class="card" style="margin-bottom: 2rem;">
+            <h2 th:text="${lecture.title}">Lecture Title</h2>
+            <p th:text="${lecture.description}">Lecture Description</p>
+            <small>By: <span th:text="${lecture.professorName}">Professor</span></small>
+            
+            <div style="margin-top: 2rem;">
+                <video 
+                    th:src="@{'/uploads/lectures/' + ${lecture.fileName}}" 
+                    type="video/mp4"
+                    controls 
+                    preload="metadata"
+                    style="width: 100%; max-height: 70vh; border-radius: var(--radius); box-shadow: var(--shadow);"
+                    th:if="${#strings.endsWith(lecture.fileName, '.mp4')}">
+                    Your browser does not support the video tag.
+                </video>
+                
+                <div th:if="${!#strings.endsWith(lecture.fileName, '.mp4')}" style="text-align: center; padding: 2rem;">
+                    <h3>📄 PDF Document</h3>
+                    <p>This is a PDF file. Use the link below to view it.</p>
+                    <a th:href="@{'/uploads/lectures/' + ${lecture.fileName}}" class="btn btn-accent" target="_blank">
+                        📖 Open PDF
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Video Controls -->
+        <div class="card" style="text-align: center;" th:if="${#strings.endsWith(lecture.fileName, '.mp4')}">
+            <h4>Video Controls</h4>
+            <button onclick="toggleFullscreen()" class="btn btn-secondary">🔳 Fullscreen</button>
+            <button onclick="changeSpeed(0.5)" class="btn btn-secondary">0.5x</button>
+            <button onclick="changeSpeed(1)" class="btn btn-accent">1x</button>
+            <button onclick="changeSpeed(1.25)" class="btn btn-secondary">1.25x</button>
+            <button onclick="changeSpeed(1.5)" class="btn btn-secondary">1.5x</button>
+            <button onclick="changeSpeed(2)" class="btn btn-secondary">2x</button>
+        </div>
+
+        <!-- Navigation -->
+        <div class="card" style="text-align: center;">
+            <a th:href="@{/student/lectures}" class="btn btn-secondary">← Back to All Lectures</a>
+            <a th:href="@{/student/dashboard}" class="btn btn-secondary">🏠 Dashboard</a>
+            <a th:href="@{'/uploads/lectures/' + ${lecture.fileName}}" class="btn btn-accent" download>💾 Download</a>
+        </div>
+    </div>
+
+    <script>
+        const video = document.querySelector('video');
+        
+        function toggleFullscreen() {
+            if (video) {
+                if (video.requestFullscreen) {
+                    video.requestFullscreen();
+                } else if (video.webkitRequestFullscreen) {
+                    video.webkitRequestFullscreen();
+                } else if (video.msRequestFullscreen) {
+                    video.msRequestFullscreen();
+                }
+            }
+        }
+        
+        function changeSpeed(speed) {
+            if (video) {
+                video.playbackRate = speed;
+                // Update button styles
+                document.querySelectorAll('.btn').forEach(btn => {
+                    if (btn.textContent.includes('x')) {
+                        btn.className = 'btn btn-secondary';
+                    }
+                });
+                event.target.className = 'btn btn-accent';
+            }
+        }
+        
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (!video) return;
+            
+            switch(e.key) {
+                case ' ':
+                    e.preventDefault();
+                    video.paused ? video.play() : video.pause();
+                    break;
+                case 'ArrowLeft':
+                    video.currentTime -= 10;
+                    break;
+                case 'ArrowRight':
+                    video.currentTime += 10;
+                    break;
+                case 'f':
+                    toggleFullscreen();
+                    break;
+            }
+        });
+        
+        // Save video progress
+        if (video) {
+            const lectureId = window.location.pathname.split('/')[3];
+            const storageKey = `lecture_${lectureId}_progress`;
+            
+            // Load saved progress
+            const savedTime = localStorage.getItem(storageKey);
+            if (savedTime) {
+                video.currentTime = parseFloat(savedTime);
+            }
+            
+            // Save progress every 5 seconds
+            video.addEventListener('timeupdate', function() {
+                if (video.currentTime > 0) {
+                    localStorage.setItem(storageKey, video.currentTime);
+                }
+            });
+        }
+    </script>
+</body>
+</html>

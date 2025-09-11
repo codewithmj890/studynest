@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="'Take Test: ' + ${test.title} + ' - StudyNest'">Take Test - StudyNest</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="navbar-content">
+            <a href="/" class="logo">StudyNest</a>
+            <div class="nav-links">
+                <span class="welcome-user">Test in Progress</span>
+                <span id="timer" style="color: var(--warning); font-weight: bold;">Time Left: <span th:text="${test.duration}">30</span>:00</span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container" style="padding: 2rem 0;">
+        <!-- Test Header -->
+        <div class="card" style="margin-bottom: 2rem; text-align: center;">
+            <h1 th:text="${test.title}">Test Title</h1>
+            <p th:text="${test.description}">Test Description</p>
+            <p><strong>Duration:</strong> <span th:text="${test.duration}">30</span> minutes | <strong>Questions:</strong> <span th:text="${questions.size()}">10</span></p>
+        </div>
+
+        <!-- Test Form -->
+        <form th:action="@{'/student/test/' + ${test.id} + '/submit'}" method="post" id="testForm">
+            <div th:each="question, iterStat : ${questions}" class="card" style="margin-bottom: 1.5rem;">
+                <h4>Question <span th:text="${iterStat.index + 1}">1</span></h4>
+                <p th:text="${question.questionText}">Question text here</p>
+                
+                <div style="margin-top: 1rem;">
+                    <label style="display: block; margin-bottom: 0.5rem; cursor: pointer;">
+                        <input type="radio" name="answers" th:value="A" required style="margin-right: 0.5rem;">
+                        <strong>A)</strong> <span th:text="${question.optionA}">Option A</span>
+                    </label>
+                    <label style="display: block; margin-bottom: 0.5rem; cursor: pointer;">
+                        <input type="radio" name="answers" th:value="B" required style="margin-right: 0.5rem;">
+                        <strong>B)</strong> <span th:text="${question.optionB}">Option B</span>
+                    </label>
+                    <label style="display: block; margin-bottom: 0.5rem; cursor: pointer;">
+                        <input type="radio" name="answers" th:value="C" required style="margin-right: 0.5rem;">
+                        <strong>C)</strong> <span th:text="${question.optionC}">Option C</span>
+                    </label>
+                    <label style="display: block; margin-bottom: 0.5rem; cursor: pointer;">
+                        <input type="radio" name="answers" th:value="D" required style="margin-right: 0.5rem;">
+                        <strong>D)</strong> <span th:text="${question.optionD}">Option D</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="card" style="text-align: center;">
+                <div style="display: flex; gap: 1rem; justify-content: center; align-items: center;">
+                    <button type="submit" class="btn btn-accent" onclick="return confirm('Are you sure you want to submit your test? You cannot change your answers after submission.')">
+                        Submit Test
+                    </button>
+                    <a th:href="@{/student/dashboard}" class="btn btn-secondary" onclick="return confirm('Are you sure you want to leave? Your progress will be lost.')">
+                        Cancel
+                    </a>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        // Timer functionality
+        let timeLeft = parseInt(document.querySelector('#timer span').textContent) * 60; // Convert minutes to seconds
+        const timerElement = document.getElementById('timer');
+        
+        function updateTimer() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            timerElement.innerHTML = `Time Left: ${minutes}:${seconds.toString().padStart(2, '0')}`;
+            
+            if (timeLeft <= 0) {
+                alert('Time is up! Submitting your test automatically.');
+                document.getElementById('testForm').submit();
+                return;
+            }
+            
+            if (timeLeft <= 300) { // 5 minutes warning
+                timerElement.style.color = 'var(--danger)';
+            }
+            
+            timeLeft--;
+        }
+        
+        // Update timer every second
+        setInterval(updateTimer, 1000);
+        
+        // Prevent accidental page refresh
+        window.addEventListener('beforeunload', function(e) {
+            e.preventDefault();
+            e.returnValue = 'Are you sure you want to leave? Your test progress will be lost.';
+        });
+        
+        // Remove beforeunload when form is submitted
+        document.getElementById('testForm').addEventListener('submit', function() {
+            window.removeEventListener('beforeunload', function() {});
+        });
+        
+        // Auto-save functionality (optional)
+        document.querySelectorAll('input[type="radio"]').forEach(radio => {
+            radio.addEventListener('change', function() {
+                // Could implement auto-save to localStorage here
+                console.log('Answer selected for question:', this.name, 'Answer:', this.value);
+            });
+        });
+    </script>
+</body>
+</html>

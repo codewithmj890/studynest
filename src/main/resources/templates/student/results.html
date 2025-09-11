@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Results - StudyNest</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar">
+        <div class="navbar-content">
+            <a href="/" class="logo">StudyNest</a>
+            <div class="nav-links">
+                <span class="welcome-user">Student Portal</span>
+                <a th:href="@{/}">Home</a>
+                <a th:href="@{/student/dashboard}">Dashboard</a>
+                <a th:href="@{/student/lectures}">Lectures</a>
+                <a th:href="@{/student/tests}">Tests</a>
+                <a th:href="@{/student/results}">Results</a>
+                <a th:href="@{/logout}" class="btn btn-secondary">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container" style="padding: 2rem 0;">
+        <div class="card" style="margin-bottom: 2rem; text-align: center;">
+            <h1>📊 My Test Results</h1>
+            <p style="color: var(--text-muted);">View your test performance and scores</p>
+        </div>
+
+        <div class="grid grid-1">
+            <div th:each="result : ${results}" class="card">
+                <h3 th:text="${result.testTitle}">Test Title</h3>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin: 1rem 0;">
+                    <div>
+                        <p><strong>Score:</strong> <span th:text="${result.score}">8</span>/<span th:text="${result.totalQuestions}">10</span></p>
+                        <p><strong>Percentage:</strong> <span th:text="${#numbers.formatDecimal((result.score * 100.0 / result.totalQuestions), 1, 1)}">80.0</span>%</p>
+                    </div>
+                    <div style="text-align: right;">
+                        <p><strong>Completed:</strong> <span th:text="${#temporals.format(result.completedAt, 'dd/MM/yyyy HH:mm')}">01/01/2024 10:30</span></p>
+                    </div>
+                </div>
+                <div style="background: var(--background); padding: 1rem; border-radius: var(--radius); margin-top: 1rem;">
+                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                        <span th:if="${result.score >= result.totalQuestions * 0.8}" style="color: #22c55e;">🎉 Excellent!</span>
+                        <span th:if="${result.score >= result.totalQuestions * 0.6 and result.score < result.totalQuestions * 0.8}" style="color: #f59e0b;">👍 Good Job!</span>
+                        <span th:if="${result.score < result.totalQuestions * 0.6}" style="color: #ef4444;">📚 Keep Studying!</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div th:if="${results.size() == 0}" class="card" style="text-align: center;">
+            <h3>📭 No Results Yet</h3>
+            <p style="color: var(--text-muted);">You haven't taken any tests yet. Start with your first test!</p>
+            <a th:href="@{/student/tests}" class="btn btn-accent">Take a Test</a>
+            <a th:href="@{/student/dashboard}" class="btn btn-secondary">Back to Dashboard</a>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('.card').forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-2px)';
+                });
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                });
+            });
+        });
+    </script>
+</body>
+</html>
