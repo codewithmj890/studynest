@@ -5,56 +5,70 @@
   <meta name="viewport" content="width=device-width,initial-scale=1"/>
   <title>StudyNest — Register</title>
   <link rel="stylesheet" th:href="@{/css/style.css}" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 </head>
 <body class="auth-body">
-  <div class="register-container">
+  <div class="register-container animate-fade-in">
     <div class="register-card">
       <div class="logo">
         <h1>StudyNest</h1>
         <p>Create your account and start learning</p>
       </div>
 
-      <form th:action="@{/register}" method="post">
-
+      <form th:action="@{/register}" method="post" id="registerForm">
         <div class="form-group">
           <label for="enrollmentNumber">Enrollment Number</label>
           <input id="enrollmentNumber" name="enrollmentNumber" type="text" 
-                 placeholder="Enter your enrollment number" required th:value="${user?.enrollmentNumber}" />
+                 placeholder="Enter your enrollment number" required 
+                 th:value="${user?.enrollmentNumber}" autocomplete="username" />
         </div>
 
         <div class="form-group">
           <label for="name">Full Name</label>
           <input id="name" name="name" type="text" 
-                 placeholder="Enter your full name" required th:value="${user?.name}" />
+                 placeholder="Enter your full name" required 
+                 th:value="${user?.name}" autocomplete="name" />
         </div>
 
         <div class="form-group">
           <label for="email">Email Address</label>
           <input id="email" name="email" type="email" 
-                 placeholder="Enter your email address" required th:value="${user?.email}" />
+                 placeholder="Enter your email address" required 
+                 th:value="${user?.email}" autocomplete="email" />
         </div>
 
         <div class="form-group">
           <label for="password">Password</label>
           <div style="position: relative;">
             <input id="password" name="password" type="password" 
-                   placeholder="Create a strong password" required />
-            <button type="button" onclick="togglePassword('password')" style="position: absolute; right: 15px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 1.2rem;">👁️</button>
+                   placeholder="Create a strong password (min 6 characters)" required 
+                   autocomplete="new-password" minlength="6" />
+            <button type="button" onclick="togglePassword('password')" 
+                    style="position: absolute; right: 15px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 1.1rem; padding: 0; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center;">
+              <span id="password-toggle-icon">👁️</span>
+            </button>
           </div>
+          <small style="color: var(--text-muted); font-size: 0.8rem; margin-top: 0.25rem; display: block;">
+            Password must be at least 6 characters long
+          </small>
         </div>
 
         <div class="form-group">
           <label for="role">Role</label>
           <select id="role" name="role" required>
             <option value="">Select your role</option>
-            <option value="STUDENT" th:selected="${user?.role == 'STUDENT'}">Student</option>
-            <option value="PROFESSOR" th:selected="${user?.role == 'PROFESSOR'}">Professor</option>
+            <option value="STUDENT" th:selected="${user?.role == 'STUDENT'}">🎓 Student</option>
+            <option value="PROFESSOR" th:selected="${user?.role == 'PROFESSOR'}">👨‍🏫 Professor</option>
           </select>
         </div>
 
-        <button class="register-btn" type="submit">Create Account</button>
+        <button class="register-btn" type="submit">
+          <span>Create Account</span>
+        </button>
 
-        <div th:if="${error}" class="error-message" th:text="${error}"></div>
+        <div th:if="${error}" class="error-message">
+          <strong>Registration Failed:</strong> <span th:text="${error}"></span>
+        </div>
       </form>
 
       <div class="footer-text">
@@ -62,18 +76,74 @@
       </div>
     </div>
   </div>
+
   <script>
     function togglePassword(fieldId) {
       const field = document.getElementById(fieldId);
-      const button = field.nextElementSibling;
+      const icon = document.getElementById('password-toggle-icon');
+      
       if (field.type === 'password') {
         field.type = 'text';
-        button.textContent = '🙈';
+        icon.textContent = '🙈';
       } else {
         field.type = 'password';
-        button.textContent = '👁️';
+        icon.textContent = '👁️';
       }
     }
+
+    // Form validation and submission
+    document.getElementById('registerForm').addEventListener('submit', function(e) {
+      const button = document.querySelector('.register-btn');
+      const span = button.querySelector('span');
+      const password = document.getElementById('password').value;
+      
+      // Validate password length
+      if (password.length < 6) {
+        e.preventDefault();
+        alert('Password must be at least 6 characters long');
+        return;
+      }
+      
+      // Add loading state
+      button.disabled = true;
+      span.textContent = 'Creating Account...';
+      button.style.opacity = '0.7';
+      
+      // Re-enable after 5 seconds in case of error
+      setTimeout(() => {
+        button.disabled = false;
+        span.textContent = 'Create Account';
+        button.style.opacity = '1';
+      }, 5000);
+    });
+
+    // Real-time password validation
+    document.getElementById('password').addEventListener('input', function(e) {
+      const password = e.target.value;
+      const small = e.target.parentNode.nextElementSibling;
+      
+      if (password.length < 6 && password.length > 0) {
+        small.style.color = 'var(--danger)';
+        small.textContent = `Password too short (${password.length}/6 characters)`;
+      } else if (password.length >= 6) {
+        small.style.color = 'var(--success)';
+        small.textContent = 'Password strength: Good ✓';
+      } else {
+        small.style.color = 'var(--text-muted)';
+        small.textContent = 'Password must be at least 6 characters long';
+      }
+    });
+
+    // Focus first input on load
+    document.addEventListener('DOMContentLoaded', function() {
+      document.getElementById('enrollmentNumber').focus();
+    });
+
+    // Auto-format enrollment number
+    document.getElementById('enrollmentNumber').addEventListener('input', function(e) {
+      let value = e.target.value.toUpperCase();
+      e.target.value = value;
+    });
   </script>
 </body>
 </html>

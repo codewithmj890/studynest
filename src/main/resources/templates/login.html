@@ -5,9 +5,10 @@
   <meta name="viewport" content="width=device-width,initial-scale=1"/>
   <title>StudyNest — Login</title>
   <link rel="stylesheet" th:href="@{/css/style.css}" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 </head>
 <body class="auth-body">
-  <div class="login-container">
+  <div class="login-container animate-fade-in">
     <div class="login-card">
       <div class="logo">
         <h1>StudyNest</h1>
@@ -15,48 +16,80 @@
       </div>
 
       <form th:action="@{/login}" method="post">
-
         <div class="form-group">
           <label for="username">Enrollment Number</label>
-          <input id="username" name="username" type="text" placeholder="Enter your enrollment number" required />
+          <input id="username" name="username" type="text" placeholder="Enter your enrollment number" required autocomplete="username" />
         </div>
 
         <div class="form-group">
           <label for="password">Password</label>
           <div style="position: relative;">
-            <input id="password" name="password" type="password" placeholder="Enter your password" required />
-            <button type="button" onclick="togglePassword('password')" style="position: absolute; right: 15px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 1.2rem;">👁️</button>
+            <input id="password" name="password" type="password" placeholder="Enter your password" required autocomplete="current-password" />
+            <button type="button" onclick="togglePassword('password')" 
+                    style="position: absolute; right: 15px; top: 50%; transform: translateY(-50%); background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 1.1rem; padding: 0; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center;">
+              <span id="password-toggle-icon">👁️</span>
+            </button>
           </div>
         </div>
 
-        <button class="login-btn" type="submit">Sign In</button>
+        <button class="login-btn" type="submit">
+          <span>Sign In</span>
+        </button>
 
         <div th:if="${param.error}" class="error-message">
-          Invalid credentials. Please check your enrollment number and password.
+          <strong>Login Failed:</strong> Invalid credentials. Please check your enrollment number and password.
         </div>
         
         <div th:if="${param.registered}" class="alert alert-success" style="margin-top: 1rem;">
-          Registration successful! Please sign in with your credentials.
+          <strong>Success!</strong> Registration completed successfully. Please sign in with your credentials.
+        </div>
+
+        <div th:if="${param.admin}" class="alert alert-success" style="margin-top: 1rem;">
+          <strong>Admin Created!</strong> Admin privileges have been granted. Please sign in.
         </div>
       </form>
 
       <div class="footer-text">
-        Don't have an account? <a th:href="@{/register}">Register here</a>
+        Don't have an account? <a th:href="@{/register}">Create one here</a>
       </div>
     </div>
   </div>
+
   <script>
     function togglePassword(fieldId) {
       const field = document.getElementById(fieldId);
-      const button = field.nextElementSibling;
+      const icon = document.getElementById('password-toggle-icon');
+      
       if (field.type === 'password') {
         field.type = 'text';
-        button.textContent = '🙈';
+        icon.textContent = '🙈';
       } else {
         field.type = 'password';
-        button.textContent = '👁️';
+        icon.textContent = '👁️';
       }
     }
+
+    // Add loading state to login button
+    document.querySelector('form').addEventListener('submit', function(e) {
+      const button = document.querySelector('.login-btn');
+      const span = button.querySelector('span');
+      
+      button.disabled = true;
+      span.textContent = 'Signing In...';
+      button.style.opacity = '0.7';
+      
+      // Re-enable after 3 seconds in case of error
+      setTimeout(() => {
+        button.disabled = false;
+        span.textContent = 'Sign In';
+        button.style.opacity = '1';
+      }, 3000);
+    });
+
+    // Focus first input on load
+    document.addEventListener('DOMContentLoaded', function() {
+      document.getElementById('username').focus();
+    });
   </script>
 </body>
 </html>

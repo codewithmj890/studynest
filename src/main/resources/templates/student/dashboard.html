@@ -5,14 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Student Dashboard - StudyNest</title>
     <link rel="stylesheet" th:href="@{/css/style.css}" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 </head>
 <body>
     <!-- Navbar -->
     <nav class="navbar">
         <div class="navbar-content">
             <a href="/" class="logo">StudyNest</a>
-            <div class="nav-links" style="align-items: center;">
-                <span class="welcome-user">Welcome, <span th:text="${studentName}"></span></span>
+            <div class="nav-links">
+                <span class="welcome-user">
+                    <span th:text="${studentName}"></span>
+                </span>
                 <a th:href="@{/}">Home</a>
                 <a th:href="@{/student/dashboard}">Dashboard</a>
                 <a th:href="@{/student/lectures}">Lectures</a>
@@ -25,195 +28,84 @@
 
     <div class="container" style="padding: 2rem 0;">
         <!-- Dashboard Header -->
-        <div class="card hero-card" style="margin-bottom: 2rem; text-align: center; background: var(--card); border: 1px solid var(--border); position: relative;">
-            <h1 style="margin: 0 0 0.5rem 0; color: var(--accent);">🎓 Welcome Back!</h1>
-            <h2 style="margin: 0 0 0.5rem 0; color: var(--text);" th:text="${studentName}">Student</h2>
-            <p style="margin: 0; color: var(--text-muted);">Enrollment: <span th:text="${enrollmentNumber}">EN123456</span></p>
+        <div class="card animate-fade-in" style="margin-bottom: 2rem; text-align: center; background: linear-gradient(135deg, var(--card) 0%, rgba(102, 126, 234, 0.1) 100%); border: 1px solid rgba(102, 126, 234, 0.2);">
+            <h1 style="margin: 0 0 0.5rem 0; color: var(--accent); font-size: 2.5rem; font-weight: 800;">
+                🎓 Welcome Back!
+            </h1>
+            <h2 style="margin: 0 0 0.5rem 0; color: var(--text); font-weight: 600;" th:text="${studentName}">Student</h2>
+            <p style="margin: 0; color: var(--text-muted); font-size: 1rem;">
+                Enrollment: <span style="color: var(--accent); font-weight: 600;" th:text="${enrollmentNumber}">EN123456</span>
+            </p>
         </div>
 
         <!-- Main Statistics Grid -->
         <div class="grid grid-4" style="margin-bottom: 2rem;">
-            <div class="card stat-card" style="text-align: center; background: var(--card); border: 1px solid var(--border); border-top: 4px solid var(--accent);">
-                <h3 style="margin: 0; font-size: 2rem; color: var(--accent);">📚</h3>
-                <h1 class="counter" style="margin: 0.5rem 0; font-size: 3rem; color: var(--text);" th:text="${availableLectures.size()}">5</h1>
-                <p style="margin: 0; color: var(--text-muted);">Lectures</p>
+            <div class="card stat-card animate-fade-in" style="text-align: center; border-top: 4px solid var(--accent); transition: var(--transition);">
+                <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">📚</div>
+                <h1 class="counter" style="margin: 0.5rem 0; font-size: 2.5rem; color: var(--text); font-weight: 800;" th:text="${availableLectures.size()}">5</h1>
+                <p style="margin: 0; color: var(--text-muted); font-weight: 500;">Available Lectures</p>
             </div>
-            <div class="card stat-card" style="text-align: center; background: var(--card); border: 1px solid var(--border); border-top: 4px solid var(--accent);">
-                <h3 style="margin: 0; font-size: 2rem; color: var(--accent);">📝</h3>
-                <h1 class="counter" style="margin: 0.5rem 0; font-size: 3rem; color: var(--text);" th:text="${totalTests}">3</h1>
-                <p style="margin: 0; color: var(--text-muted);">Tests</p>
+            <div class="card stat-card animate-fade-in" style="text-align: center; border-top: 4px solid var(--success); transition: var(--transition);">
+                <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">📝</div>
+                <h1 class="counter" style="margin: 0.5rem 0; font-size: 2.5rem; color: var(--text); font-weight: 800;" th:text="${totalTests}">3</h1>
+                <p style="margin: 0; color: var(--text-muted); font-weight: 500;">Total Tests</p>
             </div>
-            <div class="card stat-card" style="text-align: center; background: var(--card); border: 1px solid var(--border); border-top: 4px solid var(--success);">
-                <h3 style="margin: 0; font-size: 2rem; color: var(--success);">✅</h3>
-                <h1 class="counter" style="margin: 0.5rem 0; font-size: 3rem; color: var(--text);" th:text="${completedTests}">2</h1>
-                <p style="margin: 0; color: var(--text-muted);">Completed</p>
+            <div class="card stat-card animate-fade-in" style="text-align: center; border-top: 4px solid var(--warning); transition: var(--transition);">
+                <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">✅</div>
+                <h1 class="counter" style="margin: 0.5rem 0; font-size: 2.5rem; color: var(--text); font-weight: 800;" th:text="${completedTests}">2</h1>
+                <p style="margin: 0; color: var(--text-muted); font-weight: 500;">Completed</p>
             </div>
-            <div class="card stat-card" style="text-align: center; background: var(--card); border: 1px solid var(--border); border-top: 4px solid var(--accent);">
-                <h3 style="margin: 0; font-size: 2rem; color: var(--accent);">📊</h3>
-                <h1 class="counter" style="margin: 0.5rem 0; font-size: 3rem; color: var(--text);" th:text="${averagePercentage}">0</h1>
-                <p style="margin: 0; color: var(--text-muted);">Average %</p>
+            <div class="card stat-card animate-fade-in" style="text-align: center; border-top: 4px solid var(--accent); transition: var(--transition);">
+                <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">📊</div>
+                <h1 class="counter" style="margin: 0.5rem 0; font-size: 2.5rem; color: var(--text); font-weight: 800;" th:text="${averagePercentage}">0</h1>
+                <p style="margin: 0; color: var(--text-muted); font-weight: 500;">Average Score %</p>
             </div>
         </div>
         
         <!-- Performance Statistics -->
-        <div class="grid grid-4">
-            <div class="card performance-card" style="text-align: center; background: var(--card); border: 1px solid var(--border); border-left: 4px solid var(--success);">
-                <h3 style="color: var(--success); margin: 0; font-size: 2rem;">🏆</h3>
-                <h1 class="counter" style="margin: 0.5rem 0; font-size: 2.5rem; color: var(--text);" th:text="${highestScore}">0</h1>
-                <p style="margin: 0; color: var(--text-muted);">Best %</p>
+        <div class="grid grid-4" style="margin-bottom: 2rem;">
+            <div class="card performance-card animate-fade-in" style="text-align: center; border-left: 4px solid var(--success); transition: var(--transition);">
+                <div style="color: var(--success); font-size: 2rem; margin-bottom: 0.5rem;">🏆</div>
+                <h1 class="counter" style="margin: 0.5rem 0; font-size: 2rem; color: var(--text); font-weight: 700;" th:text="${highestScore}">0</h1>
+                <p style="margin: 0; color: var(--text-muted); font-weight: 500;">Best Score %</p>
             </div>
-            <div class="card performance-card" style="text-align: center; background: var(--card); border: 1px solid var(--border); border-left: 4px solid var(--warning);">
-                <h3 style="color: var(--warning); margin: 0; font-size: 2rem;">📈</h3>
-                <h1 class="counter" style="margin: 0.5rem 0; font-size: 2.5rem; color: var(--text);" th:text="${lowestScore}">0</h1>
-                <p style="margin: 0; color: var(--text-muted);">Lowest %</p>
+            <div class="card performance-card animate-fade-in" style="text-align: center; border-left: 4px solid var(--warning); transition: var(--transition);">
+                <div style="color: var(--warning); font-size: 2rem; margin-bottom: 0.5rem;">📈</div>
+                <h1 class="counter" style="margin: 0.5rem 0; font-size: 2rem; color: var(--text); font-weight: 700;" th:text="${lowestScore}">0</h1>
+                <p style="margin: 0; color: var(--text-muted); font-weight: 500;">Lowest Score %</p>
             </div>
-            <div class="card performance-card" style="text-align: center; background: var(--card); border: 1px solid var(--border); border-left: 4px solid var(--success);">
-                <h3 style="color: var(--success); margin: 0; font-size: 2rem;">✓</h3>
-                <h1 class="counter" style="margin: 0.5rem 0; font-size: 2.5rem; color: var(--text);" th:text="${passedTests}">0</h1>
-                <p style="margin: 0; color: var(--text-muted);">Passed</p>
+            <div class="card performance-card animate-fade-in" style="text-align: center; border-left: 4px solid var(--success); transition: var(--transition);">
+                <div style="color: var(--success); font-size: 2rem; margin-bottom: 0.5rem;">✓</div>
+                <h1 class="counter" style="margin: 0.5rem 0; font-size: 2rem; color: var(--text); font-weight: 700;" th:text="${passedTests}">0</h1>
+                <p style="margin: 0; color: var(--text-muted); font-weight: 500;">Tests Passed</p>
             </div>
-            <div class="card performance-card" style="text-align: center; background: var(--card); border: 1px solid var(--border); border-left: 4px solid var(--danger);">
-                <h3 style="color: var(--danger); margin: 0; font-size: 2rem;">💪</h3>
-                <h1 class="counter" style="margin: 0.5rem 0; font-size: 2.5rem; color: var(--text);" th:text="${failedTests}">0</h1>
-                <p style="margin: 0; color: var(--text-muted);">Failed</p>
+            <div class="card performance-card animate-fade-in" style="text-align: center; border-left: 4px solid var(--danger); transition: var(--transition);">
+                <div style="color: var(--danger); font-size: 2rem; margin-bottom: 0.5rem;">💪</div>
+                <h1 class="counter" style="margin: 0.5rem 0; font-size: 2rem; color: var(--text); font-weight: 700;" th:text="${failedTests}">0</h1>
+                <p style="margin: 0; color: var(--text-muted); font-weight: 500;">Need Improvement</p>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="card animate-fade-in" style="text-align: center; background: linear-gradient(135deg, var(--card) 0%, rgba(102, 126, 234, 0.05) 100%);">
+            <h2 style="margin: 0 0 1.5rem 0; color: var(--text); font-weight: 700;">Quick Actions</h2>
+            <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+                <a th:href="@{/student/lectures}" class="btn btn-accent" style="min-width: 150px;">
+                    📚 View Lectures
+                </a>
+                <a th:href="@{/student/tests}" class="btn btn-secondary" style="min-width: 150px;">
+                    📝 Take Tests
+                </a>
+                <a th:href="@{/student/results}" class="btn btn-secondary" style="min-width: 150px;">
+                    📊 View Results
+                </a>
             </div>
         </div>
     </div>
 
-    <style>
-        .hero-card {
-            animation: slideInDown 0.8s ease-out;
-        }
-        
-        .stat-card {
-            animation: slideInUp 0.6s ease-out;
-            transition: all 0.3s ease;
-        }
-        
-        .stat-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
-        }
-        
-        .performance-card {
-            animation: fadeInLeft 0.8s ease-out;
-            transition: all 0.3s ease;
-        }
-        
-        .performance-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
-        }
-        
-        .hero-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
-        }
-        
-        .floating-shapes {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
-            z-index: 1;
-        }
-        
-        .shape {
-            position: absolute;
-            background: rgba(255,255,255,0.1);
-            border-radius: 50%;
-            animation: float 6s ease-in-out infinite;
-        }
-        
-        .shape-1 {
-            width: 80px;
-            height: 80px;
-            top: 20%;
-            left: 10%;
-            animation-delay: 0s;
-        }
-        
-        .shape-2 {
-            width: 60px;
-            height: 60px;
-            top: 60%;
-            right: 15%;
-            animation-delay: 2s;
-        }
-        
-        .shape-3 {
-            width: 40px;
-            height: 40px;
-            top: 30%;
-            right: 30%;
-            animation-delay: 4s;
-        }
-        
-        @keyframes slideInDown {
-            from {
-                opacity: 0;
-                transform: translateY(-50px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-        
-        @keyframes slideInUp {
-            from {
-                opacity: 0;
-                transform: translateY(50px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-        
-        @keyframes fadeInLeft {
-            from {
-                opacity: 0;
-                transform: translateX(-30px);
-            }
-            to {
-                opacity: 1;
-                transform: translateX(0);
-            }
-        }
-        
-        @keyframes float {
-            0%, 100% {
-                transform: translateY(0px);
-            }
-            50% {
-                transform: translateY(-20px);
-            }
-        }
-        
-        .counter {
-            animation: countUp 2s ease-out;
-        }
-        
-        @keyframes countUp {
-            from {
-                opacity: 0;
-                transform: scale(0.5);
-            }
-            to {
-                opacity: 1;
-                transform: scale(1);
-            }
-        }
-    </style>
-    
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             // Animate cards on scroll
-            const cards = document.querySelectorAll('.card');
-            
             const observerOptions = {
                 threshold: 0.1,
                 rootMargin: '0px 0px -50px 0px'
@@ -228,36 +120,49 @@
                 });
             }, observerOptions);
             
-            cards.forEach(card => {
+            // Set initial state and observe cards
+            document.querySelectorAll('.animate-fade-in').forEach((card, index) => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(30px)';
+                card.style.transition = `all 0.6s cubic-bezier(0.4, 0, 0.2, 1) ${index * 0.1}s`;
                 observer.observe(card);
             });
             
-            // Add click effects
-            cards.forEach(card => {
-                card.addEventListener('click', function() {
-                    this.style.transform = 'scale(0.95)';
-                    setTimeout(() => {
-                        this.style.transform = '';
-                    }, 150);
+            // Add hover effects to cards
+            document.querySelectorAll('.card').forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-8px)';
+                    this.style.boxShadow = 'var(--shadow-lg)';
+                });
+                
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                    this.style.boxShadow = 'var(--shadow)';
                 });
             });
             
             // Animate counters
-            const counters = document.querySelectorAll('.counter');
-            counters.forEach(counter => {
-                const target = parseInt(counter.textContent);
-                let current = 0;
-                const increment = target / 50;
-                const timer = setInterval(() => {
-                    current += increment;
-                    if (current >= target) {
-                        counter.textContent = target;
-                        clearInterval(timer);
-                    } else {
-                        counter.textContent = Math.floor(current);
-                    }
-                }, 30);
-            });
+            function animateCounters() {
+                const counters = document.querySelectorAll('.counter');
+                counters.forEach(counter => {
+                    const target = parseInt(counter.textContent) || 0;
+                    let current = 0;
+                    const increment = Math.max(1, target / 30);
+                    
+                    const timer = setInterval(() => {
+                        current += increment;
+                        if (current >= target) {
+                            counter.textContent = target;
+                            clearInterval(timer);
+                        } else {
+                            counter.textContent = Math.floor(current);
+                        }
+                    }, 50);
+                });
+            }
+            
+            // Start counter animation after a short delay
+            setTimeout(animateCounters, 500);
         });
     </script>
 </body>

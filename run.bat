@@ -2,25 +2,32 @@
 echo Starting StudyNest Application...
 echo.
 
-REM Check if Maven wrapper exists
-if exist "mvnw.cmd" (
-    echo Using Maven wrapper...
-    mvnw.cmd spring-boot:run
+REM Check if Maven is available
+where mvn >nul 2>nul
+if %ERRORLEVEL% EQU 0 (
+    echo Using Maven to run the application...
+    mvn spring-boot:run
 ) else (
-    REM Check if Maven is available
-    where mvn >nul 2>nul
-    if %ERRORLEVEL% EQU 0 (
-        echo Using system Maven...
-        mvn spring-boot:run
-    ) else (
-        echo Maven not found. Please install Maven or use Maven wrapper.
-        echo Run: mvnw.cmd spring-boot:run
+    echo Maven not found. Trying to compile and run manually...
+    
+    REM Try to find Java
+    where java >nul 2>nul
+    if %ERRORLEVEL% NEQ 0 (
+        echo Java not found in PATH. Please install Java and Maven.
         pause
         exit /b 1
     )
+    
+    echo Compiling application...
+    javac -cp "target\classes;target\dependency\*" src\main\java\com\studynest\demo\*.java
+    
+    if %ERRORLEVEL% EQU 0 (
+        echo Running application...
+        java -cp "target\classes;target\dependency\*" com.studynest.demo.StudyNestApplication
+    ) else (
+        echo Compilation failed. Please install Maven and run: mvn spring-boot:run
+        pause
+    )
 )
 
-echo.
-echo Application started at http://localhost:8080
-echo Press any key to exit...
 pause

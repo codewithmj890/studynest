@@ -1,10 +1,11 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>StudyNest - Modern Learning Platform</title>
     <link rel="stylesheet" th:href="@{/css/style.css}" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
 </head>
 <body>
     <!-- Navbar -->
@@ -12,7 +13,9 @@
         <div class="navbar-content">
             <a href="/" class="logo">StudyNest</a>
             <div class="nav-links">
-                <span sec:authorize="isAuthenticated()" class="welcome-user">Welcome, <span sec:authentication="principal.firstName"></span></span>
+                <span sec:authorize="isAuthenticated()" class="welcome-user">
+                    <span sec:authentication="principal.firstName"></span>
+                </span>
                 <a th:href="@{/}">Home</a>
                 <a sec:authorize="hasRole('STUDENT')" th:href="@{/student/dashboard}">Dashboard</a>
                 <a th:href="@{/lectures}">Lectures</a>
@@ -28,99 +31,168 @@
     </nav>
 
     <!-- Hero Section -->
-    <section class="hero" style="background: linear-gradient(135deg, var(--background) 0%, var(--card) 100%); position: relative; overflow: hidden;">
-        <div class="hero-content" style="position: relative; z-index: 2;">
-            <h1 sec:authorize="isAuthenticated()" style="color: var(--accent); animation: slideInDown 0.8s ease-out;">🎓 Welcome back, <span sec:authentication="principal.firstName"></span>!</h1>
-            <h1 sec:authorize="!isAuthenticated()" style="color: var(--accent); animation: slideInDown 0.8s ease-out;">StudyNest</h1>
-            <p sec:authorize="isAuthenticated()" style="animation: slideInUp 0.8s ease-out 0.2s both;">Ready to continue your learning journey? Explore your courses and track your progress.</p>
-            <p sec:authorize="!isAuthenticated()" style="animation: slideInUp 0.8s ease-out 0.2s both;">The modern learning platform where knowledge meets innovation. Join thousands of students and professors in revolutionizing education.</p>
+    <section class="hero">
+        <div class="hero-content animate-fade-in">
+            <h1 sec:authorize="isAuthenticated()">
+                🎓 Welcome back, <span sec:authentication="principal.firstName"></span>!
+            </h1>
+            <h1 sec:authorize="!isAuthenticated()">
+                Transform Your Learning Journey
+            </h1>
+            <p sec:authorize="isAuthenticated()">
+                Ready to continue your learning journey? Explore your courses and track your progress.
+            </p>
+            <p sec:authorize="!isAuthenticated()">
+                The modern learning platform where knowledge meets innovation. Join thousands of students and professors in revolutionizing education.
+            </p>
             
-
-        </div>
-        <div class="hero-shapes" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1;">
-            <div style="position: absolute; width: 100px; height: 100px; background: var(--accent); opacity: 0.1; border-radius: 50%; top: 20%; left: 10%; animation: float 6s ease-in-out infinite;"></div>
-            <div style="position: absolute; width: 60px; height: 60px; background: var(--success); opacity: 0.1; border-radius: 50%; top: 60%; right: 15%; animation: float 6s ease-in-out infinite 2s;"></div>
+            <div class="cta-buttons" sec:authorize="!isAuthenticated()">
+                <a th:href="@{/register}" class="btn btn-accent">Get Started</a>
+                <a th:href="@{/login}" class="btn btn-secondary">Sign In</a>
+            </div>
+            
+            <div class="cta-buttons" sec:authorize="isAuthenticated()">
+                <a sec:authorize="hasRole('STUDENT')" th:href="@{/student/dashboard}" class="btn btn-accent">Go to Dashboard</a>
+                <a sec:authorize="hasRole('PROFESSOR')" th:href="@{/tests}" class="btn btn-accent">Manage Tests</a>
+                <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin}" class="btn btn-accent">Admin Panel</a>
+            </div>
         </div>
     </section>
 
     <!-- Features Section -->
-    <section style="padding: 4rem 0;">
+    <section class="features-section">
         <div class="container">
             <div class="features-grid">
-                <div class="feature-card" style="border-top: 4px solid var(--accent); animation: slideInUp 0.6s ease-out;">
-                    <span class="feature-icon" style="color: var(--accent);">📚</span>
-                    <h3 style="color: var(--text);">Interactive Lectures</h3>
-                    <p style="color: var(--text-muted);">Access high-quality recorded lectures with interactive elements and real-time discussions.</p>
+                <div class="feature-card animate-fade-in">
+                    <span class="feature-icon">📚</span>
+                    <h3>Interactive Lectures</h3>
+                    <p>Access high-quality recorded lectures with interactive elements and seamless video streaming.</p>
                 </div>
-                <div class="feature-card" style="border-top: 4px solid var(--success); animation: slideInUp 0.6s ease-out 0.1s both;">
-                    <span class="feature-icon" style="color: var(--success);">🧠</span>
-                    <h3 style="color: var(--text);">Smart Assessments</h3>
-                    <p style="color: var(--text-muted);">AI-powered tests that adapt to your learning pace and provide personalized feedback.</p>
+                <div class="feature-card animate-fade-in">
+                    <span class="feature-icon">🧠</span>
+                    <h3>Smart Assessments</h3>
+                    <p>Dynamic tests with real-time scoring and comprehensive performance analytics.</p>
                 </div>
-                <div class="feature-card" style="border-top: 4px solid var(--warning); animation: slideInUp 0.6s ease-out 0.2s both;">
-                    <span class="feature-icon" style="color: var(--warning);">📊</span>
-                    <h3 style="color: var(--text);">Analytics Dashboard</h3>
-                    <p style="color: var(--text-muted);">Comprehensive insights into your learning progress with detailed performance metrics.</p>
+                <div class="feature-card animate-fade-in">
+                    <span class="feature-icon">📊</span>
+                    <h3>Progress Tracking</h3>
+                    <p>Detailed insights into your learning progress with visual performance metrics.</p>
                 </div>
-                <div class="feature-card" style="border-top: 4px solid var(--accent); animation: slideInUp 0.6s ease-out 0.3s both;">
-                    <span class="feature-icon" style="color: var(--accent);">🏆</span>
-                    <h3 style="color: var(--text);">Achievement System</h3>
-                    <p style="color: var(--text-muted);">Gamified learning experience with badges, leaderboards, and milestone rewards.</p>
+                <div class="feature-card animate-fade-in">
+                    <span class="feature-icon">🔒</span>
+                    <h3>Secure Platform</h3>
+                    <p>Enterprise-grade security with role-based access control and data protection.</p>
                 </div>
             </div>
         </div>
     </section>
 
-
+    <!-- Stats Section -->
+    <section class="stats-section" style="padding: 4rem 0; background: var(--card); margin: 2rem 0;">
+        <div class="container">
+            <div class="grid grid-4">
+                <div class="stat-item" style="text-align: center;">
+                    <h2 style="font-size: 3rem; color: var(--accent); margin: 0;">1000+</h2>
+                    <p style="color: var(--text-muted); margin: 0;">Active Students</p>
+                </div>
+                <div class="stat-item" style="text-align: center;">
+                    <h2 style="font-size: 3rem; color: var(--success); margin: 0;">50+</h2>
+                    <p style="color: var(--text-muted); margin: 0;">Expert Professors</p>
+                </div>
+                <div class="stat-item" style="text-align: center;">
+                    <h2 style="font-size: 3rem; color: var(--warning); margin: 0;">500+</h2>
+                    <p style="color: var(--text-muted); margin: 0;">Course Hours</p>
+                </div>
+                <div class="stat-item" style="text-align: center;">
+                    <h2 style="font-size: 3rem; color: var(--accent); margin: 0;">95%</h2>
+                    <p style="color: var(--text-muted); margin: 0;">Success Rate</p>
+                </div>
+            </div>
+        </div>
+    </section>
 
     <!-- Footer -->
-    <footer style="background: var(--card); border-top: 1px solid var(--border); padding: 2rem 0; margin-top: 4rem; text-align: center;">
+    <footer style="background: var(--card); border-top: 1px solid var(--border); padding: 3rem 0; text-align: center;">
         <div class="container">
-            <p style="color: var(--text-muted); margin: 0;">&copy; 2025 StudyNest. Crafted with ❤️ for modern education.</p>
+            <div class="logo" style="margin-bottom: 1rem;">
+                <h2 style="font-size: 1.5rem; font-weight: 800; background: var(--primary); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin: 0;">StudyNest</h2>
+            </div>
+            <p style="color: var(--text-muted); margin: 0; font-size: 0.9rem;">
+                &copy; 2025 StudyNest. Crafted with ❤️ for modern education.
+            </p>
+            <p style="color: var(--text-muted); margin: 0.5rem 0 0; font-size: 0.8rem;">
+                Secure • Modern • Innovative
+            </p>
         </div>
     </footer>
-    
-    <!-- Floating Particles -->
-    <div class="particles">
-        <div class="particle"></div>
-        <div class="particle"></div>
-        <div class="particle"></div>
-        <div class="particle"></div>
-        <div class="particle"></div>
-        <div class="particle"></div>
-        <div class="particle"></div>
-        <div class="particle"></div>
-        <div class="particle"></div>
-        <div class="particle"></div>
-        <div class="particle"></div>
-        <div class="particle"></div>
-        <div class="particle"></div>
-        <div class="particle"></div>
-        <div class="particle"></div>
-    </div>
-    
-    <style>
-        @keyframes slideInDown {
-            from { opacity: 0; transform: translateY(-30px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        
-        @keyframes slideInUp {
-            from { opacity: 0; transform: translateY(30px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        
-        @keyframes float {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-20px); }
-        }
-        
-        .feature-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
-        }
-    </style>
-    
 
+    <script>
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({
+                    behavior: 'smooth'
+                });
+            });
+        });
+
+        // Add scroll animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.animate-fade-in').forEach(el => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(30px)';
+            el.style.transition = 'all 0.6s cubic-bezier(0.4, 0, 0.2, 1)';
+            observer.observe(el);
+        });
+
+        // Counter animation
+        function animateCounters() {
+            const counters = document.querySelectorAll('.stat-item h2');
+            counters.forEach(counter => {
+                const target = parseInt(counter.textContent.replace(/\D/g, ''));
+                const suffix = counter.textContent.replace(/\d/g, '');
+                let current = 0;
+                const increment = target / 50;
+                const timer = setInterval(() => {
+                    current += increment;
+                    if (current >= target) {
+                        counter.textContent = target + suffix;
+                        clearInterval(timer);
+                    } else {
+                        counter.textContent = Math.floor(current) + suffix;
+                    }
+                }, 30);
+            });
+        }
+
+        // Trigger counter animation when stats section is visible
+        const statsSection = document.querySelector('.stats-section');
+        if (statsSection) {
+            const statsObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        animateCounters();
+                        statsObserver.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.5 });
+            
+            statsObserver.observe(statsSection);
+        }
+    </script>
 </body>
 </html>
